@@ -41,6 +41,7 @@ const PrivacyPage = lazy(() => import("./pages/PrivacyPage"));
 const MethodologyPage = lazy(() => import("./pages/MethodologyPage"));
 import ConsentGate from "./components/ConsentGate";
 import { getUserProfile, logout } from "./services/authService";
+import { warmupAI } from "./services/knowledgeApi";
 const AdminApp = lazy(() => import("./pages/admin/AdminApp"));
 import { TourProvider } from "./components/GuideTour";
 
@@ -95,6 +96,11 @@ const App: React.FC = () => {
       window.removeEventListener("auth-unauthorized", handleUnauthorized);
     };
   }, []);
+
+  // Bật GPU ngay khi đăng nhập / mở lại trang: khởi động lạnh mất khoảng 3 phút, làm sớm thì lúc gửi form đã sẵn sàng
+  useEffect(() => {
+    if (isAuthenticated) warmupAI();
+  }, [isAuthenticated]);
 
   const handleLogin = () => {
     setIsAuthenticated(true);

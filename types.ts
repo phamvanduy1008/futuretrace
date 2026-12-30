@@ -195,6 +195,16 @@ export interface PredictionResult {
   program?: { schoolName?: string; majorName?: string; cutoff?: number; year?: number } | null;
   quality?: { provider?: string; groundedness?: number | null; aiCoverage?: number } | null;
   isEnterprise?: boolean;
+  /** Câu "Hệ thống hiểu em ..." do Intent Profile tạo, hiển thị đầu kết quả để người dùng sửa nếu sai */
+  understanding?: string | null;
+  intent?: {
+    stage?: string;
+    stageKnown?: boolean;
+    questionType?: string;
+    currentMajor?: string | null;
+    targetMajor?: string | null;
+    alternatives?: string[];
+  } | null;
   summary: string;
   scenarios: ScenarioResult[];
   timeline: {

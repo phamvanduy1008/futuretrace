@@ -9,6 +9,8 @@ import { ApiError, generateSimulation } from './geminiService';
 const API_BASE_URL = (import.meta as any).env.VITE_API_BASE_URL || 'https://futuretrace-server.onrender.com';
 
 export interface StreamFacts {
+  /** Câu "Hệ thống hiểu em ..." (Intent Profile), có ngay khi Fact Sheet xong */
+  understanding?: string | null;
   facts: any[];
   program: any;
   occupation: any;

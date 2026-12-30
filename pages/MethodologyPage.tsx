@@ -61,21 +61,18 @@ const MethodologyPage: React.FC = () => {
           <section>
             <h2 className="text-xl font-black text-slate-900 mb-2">FT-Admit: xác suất trúng tuyển</h2>
             <p className="text-sm text-slate-600 mb-3">
-              Điểm chuẩn năm tới được mô hình như phân phối chuẩn quanh điểm các năm gần nhất; độ bất định học từ biến động
-              năm-qua-năm của từng nhóm ngành và tăng thêm khi dữ liệu cũ hơn một năm hoặc vắt qua mốc đổi chương trình 2025.
+              Mô hình xem các chương trình có điểm chuẩn năm trước tương tự, rồi tính tỷ lệ chương trình có điểm chuẩn năm sau
+              không cao hơn điểm của bạn. Trường nào thường biến động mạnh thì khoảng dự báo rộng hơn. Kết quả chỉ để tham khảo.
             </p>
-            {admit.calibrated && admit.backtests?.length ? (
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {admit.backtests?.length > 0 && (
+              <div className="grid sm:grid-cols-2 gap-3">
                 {admit.backtests.map((b: any) => (
-                  <Stat key={b.targetYear} label={`Backtest ${b.targetYear}: Brier`} value={b.brierModel} hint={`baseline ${b.brierNaiveStep} · ${b.programs} chương trình`} />
+                  <Stat key={b.name} label={b.name} value={`lệch ${b.v2.calibrationErrorPercent} điểm %`}
+                    hint={`giữa xác suất dự báo và thực tế · ${b.programs} trường hợp · Brier ${b.v2.brier} (quy tắc điểm năm trước: ${b.lastYearRule.brier})`} />
                 ))}
               </div>
-            ) : (
-              <p className="text-sm bg-amber-50 border border-amber-100 rounded-2xl p-4 text-amber-800">
-                Đang dùng tham số mặc định (độ lệch chuẩn {admit.sigmaGlobal} điểm), chưa hiệu chỉnh vì chưa đủ dữ liệu điểm chuẩn nhiều năm.
-                Xác suất hiển thị là ước lượng sơ bộ.
-              </p>
             )}
+            {admit.note && <p className="text-sm bg-amber-50 border border-amber-100 rounded-2xl p-4 mt-3 text-amber-800">{admit.note}</p>}
           </section>
         )}
 

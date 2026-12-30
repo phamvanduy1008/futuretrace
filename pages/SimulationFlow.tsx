@@ -243,7 +243,10 @@ const SimulationFlow: React.FC = () => {
   const checkInputReadiness = async () => {
     setLoadingProgress(15);
     try {
-      const readiness = await analyzeInputReadiness(data.decision);
+      const readiness = await analyzeInputReadiness(data.decision, {
+        expectedScore: data.expectedScore,
+        programId: data.programId,
+      });
       if (
         readiness.status === "needs_clarification" &&
         readiness.questions &&
@@ -841,7 +844,7 @@ const SimulationFlow: React.FC = () => {
                     Làm rõ thông tin
                   </h3>
                   <p className="text-slate-600 text-sm font-medium leading-relaxed">
-                    Mô tả của bạn khá ngắn hoặc chưa đủ rõ ràng. Để AI dự báo chính xác hơn, vui lòng chọn thêm thông tin dưới đây (có thể chọn nhiều ý):
+                    Còn thiếu một chút thông tin để kết quả sát với em hơn. Em chọn nhanh dưới đây (có thể chọn nhiều ý), hoặc bỏ qua để phân tích luôn:
                   </p>
                 </div>
 
@@ -876,11 +879,18 @@ const SimulationFlow: React.FC = () => {
                 <div className="flex flex-col gap-4">
                   <button
                     onClick={submitClarification}
-                    disabled={clarificationQuestions.some((_, qIdx) => !clarificationAnswers[qIdx] || clarificationAnswers[qIdx].length === 0)}
+                    disabled={clarificationQuestions.every((_, qIdx) => !clarificationAnswers[qIdx] || clarificationAnswers[qIdx].length === 0)}
                     className="w-full py-6 bg-slate-900 disabled:bg-slate-200 disabled:text-slate-400 text-white font-black text-[12px] uppercase tracking-widest rounded-2xl hover:bg-blue-600 transition-all shadow-2xl flex items-center justify-center gap-4"
                   >
                     Tiếp tục phân tích{" "}
                     <IconMapper name="arrow_forward" className=" text-xl" />
+                  </button>
+                  {/* Không bắt buộc trả lời: câu chưa chọn được ghi "Bỏ qua", hệ thống tự suy luận và nói rõ giả định ở đầu kết quả */}
+                  <button
+                    onClick={submitClarification}
+                    className="w-full py-3 text-slate-500 font-bold text-xs hover:text-slate-800 transition-colors"
+                  >
+                    Bỏ qua, phân tích luôn
                   </button>
                 </div>
               </motion.div>
@@ -974,6 +984,11 @@ const SimulationFlow: React.FC = () => {
                 </div>
               ))}
             </div>
+            {liveFacts?.understanding && (
+              <p className="max-w-xl mx-auto text-sm text-blue-200 bg-blue-500/10 border border-blue-400/20 rounded-2xl px-4 py-3">
+                {liveFacts.understanding}
+              </p>
+            )}
             {liveFacts?.scenarios?.Neutral && (
               <div className="grid grid-cols-3 gap-3 max-w-xl mx-auto text-left">
                 {[
@@ -1039,6 +1054,23 @@ const SimulationFlow: React.FC = () => {
                 </>
               )}
             </h1>
+            {/* Intent Profile: hệ thống nói rõ đã hiểu em thế nào; sai thì sửa mô tả và chạy lại */}
+            {results.understanding && !results.isEnterprise && (
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="mb-10 max-w-3xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-3 bg-blue-50 border border-blue-100 text-slate-700 rounded-2xl px-5 py-3 text-sm font-medium"
+              >
+                <IconMapper name="psychology" className="text-blue-600 text-xl shrink-0" />
+                <span className="text-center sm:text-left">{results.understanding}</span>
+                <button
+                  onClick={() => setStep(SimulationStep.DESCRIPTION)}
+                  className="font-bold text-blue-600 hover:underline whitespace-nowrap"
+                >
+                  Chưa đúng? Sửa mô tả
+                </button>
+              </motion.div>
+            )}
             <p className="text-2xl text-slate-600 max-w-3xl mx-auto leading-relaxed font-medium">
               {results.summary}
             </p>
