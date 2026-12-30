@@ -104,10 +104,18 @@ export const generateSimulation = async (
   }, 'Lỗi kết nối server AI.', signal);
 };
 
-export const analyzeInputReadiness = async (decision: string, signal?: AbortSignal): Promise<any> => {
+/**
+ * Kiểm tra mô tả trước khi mô phỏng. Gửi kèm điểm dự kiến và chương trình đã chọn trên form
+ * để hệ thống không hỏi lại thông tin người dùng đã nhập.
+ */
+export const analyzeInputReadiness = async (
+  decision: string,
+  extra?: { expectedScore?: number; programId?: string },
+  signal?: AbortSignal
+): Promise<any> => {
   return requestJson('/api/simulations/pre-check', {
     method: 'POST',
-    body: JSON.stringify({ decision }),
+    body: JSON.stringify({ decision, expectedScore: extra?.expectedScore, programId: extra?.programId }),
   }, 'Lỗi kết nối server AI.', signal);
 };
 
